@@ -1,0 +1,93 @@
+{
+  "url": "https://ledgerpilot-i230746.onrender.com",
+  "run_at_utc": "2026-10-04T18:19:59+00:00",
+  "checks": {
+    "GET /health": {
+      "status_code": 200,
+      "body": {
+        "status": "ok",
+        "implementation": "ledgerpilot-expense-ledger-agent",
+        "model_configured": true,
+        "default_model": "gemini-3.5-flash-lite",
+        "commit": "68f7e116eac4d2a5567fca954a33fb4187955dbb"
+      }
+    },
+    "GET /arena/manifest": {
+      "agent_name": "LedgerPilot",
+      "domain": "Expense Ledger Agent",
+      "arena_version": "0.1"
+    },
+    "GET /models": {
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash"
+      ],
+      "default": "gemini-3.5-flash-lite"
+    },
+    "GET /": {
+      "status_code": 200
+    },
+    "GET /docs": {
+      "status_code": 200
+    },
+    "GET /openapi.json": {
+      "status_code": 200
+    },
+    "POST /arena/run": {
+      "status": "completed",
+      "stop_reason": "goal_completed",
+      "steps": 2,
+      "final_response": "In September 2026, the total amount spent on Transport was PKR 2,600 across 2 entries.",
+      "tool_calls": [
+        {
+          "step": 1,
+          "tool": "summarize_spending",
+          "attempt": 1,
+          "outcome": "success",
+          "latency_ms": 0.36
+        }
+      ]
+    }
+  },
+  "multi_turn_clarification": {
+    "session_id": "verify-706136ca4ca84d4faa171080b27195ab",
+    "turns": [
+      {
+        "user": "Add my team lunch at Kolachi from yesterday to the ledger.",
+        "status": "needs_clarification",
+        "stop_reason": "clarification_required",
+        "steps": 1,
+        "tools": [],
+        "agent": "How much was the team lunch at Kolachi?",
+        "history_messages_seen": 0
+      },
+      {
+        "user": "It was PKR 4,500, paid by card.",
+        "status": "completed",
+        "stop_reason": "goal_completed",
+        "steps": 2,
+        "tools": [
+          [
+            "add_expense",
+            "success"
+          ]
+        ],
+        "agent": "Successfully recorded the team lunch at Kolachi for PKR 4,500 under Food & Dining with entry ID E1019.",
+        "history_messages_seen": 2
+      },
+      {
+        "user": "What did I just add? Give me the entry id.",
+        "status": "completed",
+        "stop_reason": "goal_completed",
+        "steps": 1,
+        "tools": [],
+        "agent": "You just added the team lunch at Kolachi with entry ID E1019 for PKR 4,500.",
+        "history_messages_seen": 4
+      }
+    ],
+    "reset": {
+      "status": "cleared"
+    },
+    "pass": true
+  }
+}

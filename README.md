@@ -269,6 +269,23 @@ amount, out-of-scope, delete without user intent); configuration.
 Online (real model, costs tokens): `evaluation/run_public_tests.py` → `evaluation/public_results.json`.
 
 <!-- PUBLIC_RESULTS_START -->
+**Live results on the deployed service** (https://ledgerpilot-i230746.onrender.com, 2026-10-04, default model
+gemini-3.5-flash-lite):
+
+| Evidence | Result | File |
+|---|---|---|
+| 14 public Arena cases (baseline, A–F, all three faults) | **14/14 pass** | `evaluation/public_results.json` |
+| GET /health, /arena/manifest, /models, /, /docs, /openapi.json | all 200; `/health` reports the deployed commit | `evaluation/deployment_verification.json` |
+| POST /arena/run (transport spend, Sept 2026) | completed in 2 steps, PKR 2,600 (E1011 + E1012) | same |
+| Multi-turn clarification via /chat | turn 1 `needs_clarification` ("How much…?"), turn 2 "It was PKR 4,500" → `add_expense` → E1019 `completed`, turn 3 recalls E1019; reset → cleared | same |
+
+Development finding fixed during evaluation: the first live run scored 13/14 because flash-lite answered an
+oversized in-scope audit with `blocked`. The contract gained a typed `reason_code`; `exceeds_decision_budget` is
+mapped by code to `budget_exceeded / task_exceeds_step_budget`, while `outside_authority`/`off_domain` stay `blocked`
+(re-verified with differently worded variants, a payment request and an off-domain request).
+
+Reproduce: `python evaluation/run_public_tests.py --url <URL> --delay 4` and
+`python evaluation/verify_deployment.py --url <URL>`.
 <!-- PUBLIC_RESULTS_END -->
 
 ## 12. Setup (Windows, Python 3.12+)
