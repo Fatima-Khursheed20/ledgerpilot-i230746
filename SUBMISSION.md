@@ -9,7 +9,7 @@ Same details as `i230746_submission.pdf`.
 - GitHub username: Fatima-Khursheed20
 - Agent name and domain: LedgerPilot — Expense Ledger Agent (domain #3, sandbox ledger in PKR)
 - Private GitHub repository URL: https://github.com/Fatima-Khursheed20/i230746
-- Final source commit hash: 493b16575c9d2299fe8e62d5e687da4708e46ed8
+- Final source commit hash: cd4b0555d72a428191323b059a29f3fb82975fe2
   (deployed on Render; `GET /health` reports this commit. A later commit only adds this submission summary.)
 - Working public agent interface URL: https://ledgerpilot-i230746.onrender.com/
 - GET /health URL: https://ledgerpilot-i230746.onrender.com/health
