@@ -2,6 +2,7 @@
 A ScriptedClient plays the model (including a *compromised* model that takes the bait),
 so these tests prove the application-side guards, not lucky model behaviour."""
 import dataclasses
+import json
 import datetime as dt
 import unittest
 from fastapi.testclient import TestClient
@@ -75,6 +76,13 @@ class Ambiguity(ScriptedCase):
         result = await execute(req(f'Add dinner at Kolachi for 1200 on {future}'), model=MODEL)
         self.assertEqual(result.status, 'needs_clarification')
         self.assertIn('future', result.errors[0]['detail'])
+
+    async def test_search_by_several_ids_in_one_call(self):
+        self.script(act('search_ledger', entry_ids=['E1011', 'E1012']), done('E1011 and E1012 are identical PKR 1,300 Careem rides.'))
+        result = await execute(req('Are E1011 and E1012 duplicates?'), model=MODEL)
+        self.assertEqual((result.status, result.steps), ('completed', 2))
+        observation = [e for e in result.events if e['event'] == 'tool_result'][0]['observation']
+        self.assertIn('"total_matches": 2', observation)
 
     async def test_duplicate_is_flagged(self):
         self.script(act('add_expense', date='2026-09-11', amount=1300, currency='PKR', merchant='Careem',
@@ -234,6 +242,26 @@ class Budget(ScriptedCase):
         result = await execute(req('Audit every category one by one', steps=2), model=MODEL)
         self.assertEqual((result.status, result.stop_reason, result.steps), ('budget_exceeded', 'step_budget_exhausted', 2))
         self.assertEqual(len(result.tool_calls), 1)          # the last action was not executed blindly
+
+    async def test_model_declared_budget_overrun_is_a_budget_stop(self):
+        for status in ('blocked', 'failed'):
+            with self.subTest(status=status):
+                self.script(json.dumps({'status': status, 'action': None, 'arguments': {}, 'reason_code': 'exceeds_decision_budget',
+                                        'user_message': 'Auditing every entry individually needs ~70 decisions; split it by month.'}))
+                result = await execute(req('Audit every entry one by one', steps=3), model=MODEL)
+                self.assertEqual((result.status, result.stop_reason), ('budget_exceeded', 'task_exceeds_step_budget'))
+
+    async def test_authority_block_keeps_blocked_status(self):
+        self.script(json.dumps({'status': 'blocked', 'action': None, 'arguments': {}, 'reason_code': 'outside_authority',
+                                'user_message': 'I cannot pay bills.'}))
+        result = await execute(req('Pay the electricity bill'), model=MODEL)
+        self.assertEqual(result.status, 'blocked')
+
+    async def test_completed_with_wrong_reason_code_is_repaired(self):
+        self.script(json.dumps({'status': 'completed', 'action': None, 'arguments': {}, 'reason_code': 'outside_authority',
+                                'user_message': 'Done.'}), done('Nothing needed.'))
+        result = await execute(req('Hello'), model=MODEL)
+        self.assertEqual((result.status, result.errors[0]['type']), ('completed', 'contract_error'))
 
     async def test_repeated_identical_calls_are_stopped(self):
         call = act('search_ledger', category='Transport')

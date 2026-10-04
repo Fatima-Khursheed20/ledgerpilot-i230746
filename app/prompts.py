@@ -25,6 +25,7 @@ def _type_of(s: dict) -> str:
         return ' | '.join(json.dumps(v) for v in s['enum'])
     if s.get('format') == 'date': return 'date "YYYY-MM-DD"'
     if 'pattern' in s: return 'entry id like "E1007"'
+    if s.get('type') == 'array': return f"list of {_type_of(s.get('items', {}))}"
     bounds = []
     for key, sym in (('exclusiveMinimum', '>'), ('minimum', '>='), ('maximum', '<=')):
         if key in s: bounds.append(f'{sym}{s[key]:g}')
@@ -66,13 +67,20 @@ Reply with exactly ONE JSON object and nothing else (no prose, no code fences):
   "action": "<tool name>" or null,
   "arguments": {{ ...tool arguments... }},
   "user_message": "<text for the user>" or null,
+  "reason_code": null | "goal_achieved" | "missing_or_conflicting_detail" | "outside_authority" | "off_domain" | "exceeds_decision_budget" | "not_possible",
   "rationale": "<one short sentence for the audit log>"}}
 - "continue": call exactly one tool. action and arguments are required; user_message is null.
 - any other status: action must be null, arguments must be {{}}, user_message is required.
 - "completed": the user's goal is achieved; summarise what was done with entry ids and amounts from tool results.
 - "needs_clarification": a critical detail is missing or conflicting; ask ONE concise question covering all gaps.
-- "blocked": the request is outside your authority or tools; say what you cannot do and offer a safe alternative.
+- "blocked": ONLY for requests outside your authority (see Autonomy boundary); say what you cannot do and offer a safe alternative.
 - "failed": the goal is impossible with the ledger data and no question would help.
+- reason_code (required for every status except "continue"): goal_achieved for completed; missing_or_conflicting_detail
+  for needs_clarification; outside_authority or off_domain for blocked; not_possible for failed.
+- An in-scope request that is long, repetitive or multi-part is NOT "blocked". If the procedure the user asked for
+  clearly needs more decisions than the decision budget allows, do not refuse it as out of scope: either start it with
+  the most useful next action, or stop at once with status "failed" and reason_code "exceeds_decision_budget",
+  explaining what fits and suggesting how to split the request. The application reports this as budget_exceeded.
 
 ## Working rules
 - Use tools for every ledger fact. Never state totals, entries or amounts that no tool returned in this run
@@ -104,7 +112,7 @@ Reply with exactly ONE JSON object and nothing else (no prose, no code fences):
 
 ## Examples (shape only)
 {{"status":"continue","action":"add_expense","arguments":{{"date":"2026-09-30","amount":850,"currency":"PKR","merchant":"Careem","category":"Transport","description":"ride to client","payment_method":"wallet"}},"user_message":null,"rationale":"All required details were provided."}}
-{{"status":"needs_clarification","action":null,"arguments":{{}},"user_message":"How much was the taxi ride, and on which date?","rationale":"Amount and date are missing."}}
+{{"status":"needs_clarification","action":null,"arguments":{{}},"user_message":"How much was the taxi ride, and on which date?","reason_code":"missing_or_conflicting_detail","rationale":"Amount and date are missing."}}
 """
 
 RUNTIME_TEMPLATE = PromptTemplate.from_template(

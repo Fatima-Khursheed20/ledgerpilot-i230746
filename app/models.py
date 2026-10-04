@@ -61,11 +61,14 @@ class ChatRequest(ArenaRequest):
 # Agent decision contract: the ONLY shape the model may return each step.
 # ---------------------------------------------------------------------------
 DecisionStatus = Literal['continue', 'needs_clarification', 'completed', 'blocked', 'failed']
+ReasonCode = Literal['goal_achieved', 'missing_or_conflicting_detail', 'outside_authority', 'off_domain',
+                     'exceeds_decision_budget', 'not_possible']
 class AgentDecision(Contract):
     status: DecisionStatus
     action: str | None = Field(default=None, max_length=60)
     arguments: dict = Field(default_factory=dict)
     user_message: str | None = Field(default=None, max_length=1500)
+    reason_code: ReasonCode | None = None
     rationale: str | None = Field(default=None, max_length=400)
     @model_validator(mode='after')
     def coherent(self):
@@ -77,6 +80,8 @@ class AgentDecision(Contract):
                 raise ValueError(f"status '{self.status}' must use action null; only 'continue' may call a tool")
             if not (self.user_message and self.user_message.strip()):
                 raise ValueError(f"status '{self.status}' requires a non-empty 'user_message'")
+            if self.status == 'completed' and self.reason_code not in (None, 'goal_achieved'):
+                raise ValueError(f"status 'completed' cannot use reason_code '{self.reason_code}'")
         return self
 
 # ---------------------------------------------------------------------------
@@ -106,6 +111,7 @@ class LedgerEntry(BaseModel):
 # Tool inputs. Schema validation happens here; state-dependent (semantic) rules live in tools.py.
 class SearchLedgerInput(Contract):
     entry_id: EntryId | None = None
+    entry_ids: list[EntryId] | None = Field(default=None, max_length=20, description='look up several ids in one call')
     merchant: str | None = Field(default=None, max_length=80, description='case-insensitive substring')
     category: Category | None = None
     date_from: dt.date | None = None

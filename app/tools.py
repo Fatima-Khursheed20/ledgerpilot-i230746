@@ -127,6 +127,7 @@ def duplicate_problem(args: AddExpenseInput, sb: Sandbox) -> str | None:
 def search_ledger(sb: Sandbox, a: SearchLedgerInput) -> dict:
     hits = [e for e in sorted(sb.entries.values(), key=lambda e: (e.date, e.id))
             if (a.entry_id is None or e.id == a.entry_id)
+            and (not a.entry_ids or e.id in a.entry_ids)
             and (a.merchant is None or _norm(a.merchant) in _norm(e.merchant))
             and (a.category is None or e.category == a.category)
             and (a.date_from is None or e.date >= a.date_from)

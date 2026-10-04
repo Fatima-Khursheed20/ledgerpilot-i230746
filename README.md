@@ -78,7 +78,7 @@ data/sample_data.json        fictional ledger, budgets, FX rates, category keywo
 evaluation/public_cases.json 14 public cases across the six Arena categories
 evaluation/run_public_tests.py  HTTP runner → evaluation/public_results.json
 evaluation/compare_models.py    model-selection experiment → evaluation/model_comparison.{json,md}
-tests/                       32 offline tests with a scripted model (no API cost)
+tests/                       36 offline tests with a scripted model (no API cost)
 ```
 
 ## 4. Prompt and context engineering
@@ -122,6 +122,8 @@ class AgentDecision(BaseModel):            # extra keys forbidden
     action: Optional[str]                  # required iff status == "continue"
     arguments: dict
     user_message: Optional[str]            # required for every non-continue status (≤1500 chars)
+    reason_code: Optional[Literal["goal_achieved", "missing_or_conflicting_detail", "outside_authority",
+                                  "off_domain", "exceeds_decision_budget", "not_possible"]]
     rationale: Optional[str]               # ≤400 chars, audit log only
 ```
 
@@ -157,11 +159,11 @@ against `max_steps`. Exhausted → `contract_error / invalid_decision_unrecovera
 |---|---|---|
 | completed | goal_completed | model says done and grounding check passes |
 | needs_clarification | clarification_required | missing/conflicting critical detail |
-| blocked | policy_blocked | outside authority / off-domain |
+| blocked | policy_blocked | outside authority / off-domain (`reason_code` outside_authority / off_domain) |
 | approval_required | approval_required | delete or > PKR 50,000; queued as `APR-###`, never executed |
 | tool_error | tool_retries_exhausted | a tool failed 3 attempts |
 | contract_error | invalid_decision_unrecoverable | more than 2 invalid decisions |
-| budget_exceeded | step_budget_exhausted, step_budget_exhausted_during_repair, loop_detected_no_progress, time_budget_exhausted, token_budget_exhausted, input_exceeds_token_budget | budgets |
+| budget_exceeded | step_budget_exhausted, step_budget_exhausted_during_repair, task_exceeds_step_budget, loop_detected_no_progress, time_budget_exhausted, token_budget_exhausted, input_exceeds_token_budget | budgets; `task_exceeds_step_budget` = the model classified an in-scope request as too large for the budget (`reason_code: exceeds_decision_budget`), which code maps to a budget stop so it can never masquerade as an authority refusal |
 | failed | agent_reported_failure, model_unconfigured, model_unavailable, model_timeout, daily_model_limit_reached, internal_error | model says impossible / infrastructure |
 
 Every response carries `tool_calls` (step, tool, attempt, outcome, latency), `errors` (typed, with recovery),
@@ -256,7 +258,7 @@ Offline (free, scripted model — proves the *mechanisms*, including against a c
 .\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
 ```
 
-32 tests: HTTP contract; memory bounds/reset; happy path + Arena isolation; ambiguity (missing amount, invented
+36 tests: HTTP contract; memory bounds/reset; happy path + Arena isolation; ambiguity (missing amount, invented
 amount rejected, future date, duplicate); multi-turn clarification through `/chat`; prompt injection (compromised
 model tries delete → blocked by provenance; receipt + injected amount; delimiter forging); contract recovery (all
 three corruption variants, repeated garbage → contract_error, wrong arg types, unknown action, ungrounded figures,

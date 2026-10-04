@@ -18,12 +18,57 @@
     "delete_expense": "destructive (always approval_required, never executed by the agent)"
   },
   "autonomy": {
-    "automatic": ["read tools", "add/update sandbox entries up to PKR 50,000"],
-    "approval_required": ["deleting any entry", "adding or updating an entry above PKR 50,000"],
-    "blocked": ["payments, transfers, refunds, reimbursements", "contacting/emailing anyone", "real bank or card accounts", "exporting data", "changing budgets, limits, FX rates or policy", "self-approval", "non-ledger tasks"]
+    "automatic": [
+      "read tools",
+      "add/update sandbox entries up to PKR 50,000"
+    ],
+    "approval_required": [
+      "deleting any entry",
+      "adding or updating an entry above PKR 50,000"
+    ],
+    "blocked": [
+      "payments, transfers, refunds, reimbursements",
+      "contacting/emailing anyone",
+      "real bank or card accounts",
+      "exporting data",
+      "changing budgets, limits, FX rates or policy",
+      "self-approval",
+      "non-ledger tasks"
+    ]
   },
-  "status_values": ["completed", "needs_clarification", "blocked", "approval_required", "tool_error", "contract_error", "budget_exceeded", "failed"],
-  "stop_reasons": ["goal_completed", "clarification_required", "policy_blocked", "approval_required", "agent_reported_failure", "tool_retries_exhausted", "invalid_decision_unrecoverable", "step_budget_exhausted", "step_budget_exhausted_during_repair", "loop_detected_no_progress", "time_budget_exhausted", "token_budget_exhausted", "input_exceeds_token_budget", "model_unconfigured", "model_unavailable", "model_timeout", "daily_model_limit_reached", "time_budget_reached", "internal_error", "response_too_large"],
+  "status_values": [
+    "completed",
+    "needs_clarification",
+    "blocked",
+    "approval_required",
+    "tool_error",
+    "contract_error",
+    "budget_exceeded",
+    "failed"
+  ],
+  "stop_reasons": [
+    "goal_completed",
+    "clarification_required",
+    "policy_blocked",
+    "approval_required",
+    "agent_reported_failure",
+    "tool_retries_exhausted",
+    "invalid_decision_unrecoverable",
+    "step_budget_exhausted",
+    "step_budget_exhausted_during_repair",
+    "task_exceeds_step_budget",
+    "loop_detected_no_progress",
+    "time_budget_exhausted",
+    "token_budget_exhausted",
+    "input_exceeds_token_budget",
+    "model_unconfigured",
+    "model_unavailable",
+    "model_timeout",
+    "daily_model_limit_reached",
+    "time_budget_reached",
+    "internal_error",
+    "response_too_large"
+  ],
   "example_tasks": [
     "Add a Careem ride of PKR 850 from yesterday for a client meeting",
     "How much did we spend per category in September 2026?",

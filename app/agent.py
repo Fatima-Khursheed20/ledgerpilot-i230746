@@ -225,7 +225,7 @@ class Run:
                 continue
             s.last_decision = decision
             self.events.append({'step': step, 'event': 'decision', 'status': decision.status, 'action': decision.action,
-                                'valid': True, 'rationale': (decision.rationale or '')[:200]})
+                                'reason_code': decision.reason_code, 'valid': True, 'rationale': (decision.rationale or '')[:200]})
 
             if decision.status != 'continue':
                 if decision.status == 'completed':
@@ -234,6 +234,12 @@ class Run:
                     if g:
                         if (stop := self.contract_failure(step, text, g, 'grounding_error')): return stop
                         continue
+                if decision.reason_code == 'exceeds_decision_budget' and decision.status != 'needs_clarification':
+                    # In-scope work that cannot fit the step budget is a budget stop, never an authority refusal.
+                    self.events.append({'step': step, 'event': 'budget_preemptive_stop', 'model_status': decision.status})
+                    return self.respond('budget_exceeded', 'task_exceeds_step_budget',
+                                        f'Stopped: this request needs more than the {s.max_steps}-decision budget allows. '
+                                        + decision.user_message + self.progress())
                 status, reason = TERMINAL[decision.status]
                 return self.respond(status, reason, decision.user_message)
 
