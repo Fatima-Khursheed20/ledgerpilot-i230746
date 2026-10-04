@@ -1,0 +1,59 @@
+{
+  "note": "Fictional sandbox ledger for a small freelance studio. No real customer, bank or card data. Every run works on a private copy; the file itself is never modified.",
+  "base_currency": "PKR",
+  "fx_rates_to_pkr": {
+    "PKR": 1.0,
+    "USD": 280.0,
+    "EUR": 305.0,
+    "GBP": 355.0,
+    "AED": 76.0
+  },
+  "fx_rates_as_of": "2026-09-01 (fixed sandbox rates, not live market data)",
+  "monthly_budgets_pkr": {
+    "Food & Dining": 25000,
+    "Groceries": 40000,
+    "Transport": 15000,
+    "Utilities": 20000,
+    "Rent & Housing": 90000,
+    "Office Supplies": 10000,
+    "Software & Subscriptions": 15000,
+    "Travel": 60000,
+    "Health": 10000,
+    "Entertainment": 5000,
+    "Education": 12000,
+    "Other": 8000
+  },
+  "category_rules": {
+    "Food & Dining": ["restaurant", "cafe", "coffee", "lunch", "dinner", "breakfast", "foodpanda", "kfc", "mcdonald", "pizza", "burger", "biryani", "tea", "chai", "bakery", "starbucks", "gloria jeans"],
+    "Groceries": ["grocery", "groceries", "imtiaz", "carrefour", "al-fatah", "metro cash", "naheed", "vegetables", "fruit", "milk", "supermarket"],
+    "Transport": ["careem", "uber", "indrive", "bykea", "taxi", "rickshaw", "fuel", "petrol", "diesel", "pso", "shell", "total parco", "parking", "toll", "bus", "train", "metro bus"],
+    "Utilities": ["electricity", "k-electric", "lesco", "iesco", "sui gas", "gas bill", "water bill", "ptcl", "internet", "nayatel", "stormfiber", "jazz", "zong", "telenor", "ufone", "mobile package"],
+    "Rent & Housing": ["rent", "landlord", "maintenance charges", "society", "plumber", "electrician", "repair"],
+    "Office Supplies": ["stationery", "printer", "toner", "paper", "notebook", "pens", "office", "desk", "chair", "usb", "cable", "keyboard", "mouse"],
+    "Software & Subscriptions": ["aws", "github", "figma", "adobe", "notion", "slack", "zoom", "google workspace", "chatgpt", "openai", "domain", "hosting", "subscription", "saas", "jetbrains"],
+    "Travel": ["pia", "airblue", "serene air", "flight", "airline", "hotel", "booking.com", "airbnb", "visa fee", "daewoo"],
+    "Health": ["pharmacy", "medicine", "doctor", "clinic", "hospital", "lab test", "dentist", "chughtai", "dawaai"],
+    "Entertainment": ["cinema", "movie", "netflix", "spotify", "youtube premium", "steam", "concert", "game"],
+    "Education": ["course", "udemy", "coursera", "book", "books", "tuition", "exam fee", "workshop", "training", "liberty books"]
+  },
+  "entries": [
+    {"id": "E1001", "date": "2026-08-01", "amount": 85000, "currency": "PKR", "merchant": "Landlord - Studio Rent", "category": "Rent & Housing", "description": "August studio rent", "payment_method": "bank_transfer"},
+    {"id": "E1002", "date": "2026-08-04", "amount": 6450, "currency": "PKR", "merchant": "Imtiaz Supermarket", "category": "Groceries", "description": "Office pantry restock", "payment_method": "card"},
+    {"id": "E1003", "date": "2026-08-09", "amount": 12.0, "currency": "USD", "merchant": "Notion", "category": "Software & Subscriptions", "description": "Notion Plus monthly plan", "payment_method": "card"},
+    {"id": "E1004", "date": "2026-08-12", "amount": 1850, "currency": "PKR", "merchant": "Careem", "category": "Transport", "description": "Client meeting ride", "payment_method": "wallet"},
+    {"id": "E1005", "date": "2026-08-18", "amount": 9200, "currency": "PKR", "merchant": "K-Electric", "category": "Utilities", "description": "August electricity bill", "payment_method": "bank_transfer"},
+    {"id": "E1006", "date": "2026-08-25", "amount": 3400, "currency": "PKR", "merchant": "Gloria Jeans Coffees", "category": "Food & Dining", "description": "Team coffee", "payment_method": "card"},
+    {"id": "E1007", "date": "2026-09-01", "amount": 85000, "currency": "PKR", "merchant": "Landlord - Studio Rent", "category": "Rent & Housing", "description": "September studio rent", "payment_method": "bank_transfer"},
+    {"id": "E1008", "date": "2026-09-03", "amount": 4200, "currency": "PKR", "merchant": "Nayatel", "category": "Utilities", "description": "Fiber internet September", "payment_method": "bank_transfer"},
+    {"id": "E1009", "date": "2026-09-05", "amount": 2650, "currency": "PKR", "merchant": "Foodpanda", "category": "Food & Dining", "description": "Late-night team dinner", "payment_method": "card"},
+    {"id": "E1010", "date": "2026-09-09", "amount": 12.0, "currency": "USD", "merchant": "Notion", "category": "Software & Subscriptions", "description": "Notion Plus monthly plan", "payment_method": "card"},
+    {"id": "E1011", "date": "2026-09-11", "amount": 1300, "currency": "PKR", "merchant": "Careem", "category": "Transport", "description": "Ride to printing shop", "payment_method": "wallet"},
+    {"id": "E1012", "date": "2026-09-11", "amount": 1300, "currency": "PKR", "merchant": "Careem", "category": "Transport", "description": "Ride to printing shop", "payment_method": "wallet"},
+    {"id": "E1013", "date": "2026-09-14", "amount": 7800, "currency": "PKR", "merchant": "Paper & Ink Stationers", "category": "Office Supplies", "description": "Printer toner and A4 paper", "payment_method": "cash"},
+    {"id": "E1014", "date": "2026-09-19", "amount": 18500, "currency": "PKR", "merchant": "Carrefour", "category": "Groceries", "description": "Monthly groceries", "payment_method": "card"},
+    {"id": "E1015", "date": "2026-09-22", "amount": 2200, "currency": "PKR", "merchant": "Cinepax", "category": "Entertainment", "description": "Team movie night", "payment_method": "card"},
+    {"id": "E1016", "date": "2026-09-27", "amount": 4800, "currency": "PKR", "merchant": "Dawaai Pharmacy", "category": "Health", "description": "First-aid kit and medicines", "payment_method": "card"},
+    {"id": "E1017", "date": "2026-10-01", "amount": 85000, "currency": "PKR", "merchant": "Landlord - Studio Rent", "category": "Rent & Housing", "description": "October studio rent", "payment_method": "bank_transfer"},
+    {"id": "E1018", "date": "2026-10-02", "amount": 5600, "currency": "PKR", "merchant": "Udemy", "category": "Education", "description": "FastAPI course for intern", "payment_method": "card"}
+  ]
+}

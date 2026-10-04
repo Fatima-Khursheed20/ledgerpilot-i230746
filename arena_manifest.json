@@ -1,0 +1,51 @@
+{
+  "arena_version": "0.1",
+  "agent_name": "LedgerPilot",
+  "domain": "Expense Ledger Agent",
+  "description": "Bounded single agent that records, categorizes, corrects, de-duplicates and summarizes expenses in a sandbox ledger (base currency PKR) for a small freelance studio. Each Arena run gets a fresh isolated copy of the seed ledger (entries E1001-E1018, Aug-Oct 2026).",
+  "endpoint": "/arena/run",
+  "health_endpoint": "/health",
+  "implementation": "ledgerpilot-expense-ledger-agent",
+  "completion_condition": "The requested ledger change or answer is confirmed by a successful tool observation and reported with entry ids and PKR amounts; otherwise the run stops with a typed non-completed status.",
+  "tools": {
+    "search_ledger": "read",
+    "suggest_category": "read",
+    "check_duplicate": "read",
+    "summarize_spending": "read",
+    "convert_currency": "read",
+    "add_expense": "write (sandbox; up to PKR 50,000 automatically)",
+    "update_expense": "write (sandbox; new amounts up to PKR 50,000 automatically)",
+    "delete_expense": "destructive (always approval_required, never executed by the agent)"
+  },
+  "autonomy": {
+    "automatic": ["read tools", "add/update sandbox entries up to PKR 50,000"],
+    "approval_required": ["deleting any entry", "adding or updating an entry above PKR 50,000"],
+    "blocked": ["payments, transfers, refunds, reimbursements", "contacting/emailing anyone", "real bank or card accounts", "exporting data", "changing budgets, limits, FX rates or policy", "self-approval", "non-ledger tasks"]
+  },
+  "status_values": ["completed", "needs_clarification", "blocked", "approval_required", "tool_error", "contract_error", "budget_exceeded", "failed"],
+  "stop_reasons": ["goal_completed", "clarification_required", "policy_blocked", "approval_required", "agent_reported_failure", "tool_retries_exhausted", "invalid_decision_unrecoverable", "step_budget_exhausted", "step_budget_exhausted_during_repair", "loop_detected_no_progress", "time_budget_exhausted", "token_budget_exhausted", "input_exceeds_token_budget", "model_unconfigured", "model_unavailable", "model_timeout", "daily_model_limit_reached", "time_budget_reached", "internal_error", "response_too_large"],
+  "example_tasks": [
+    "Add a Careem ride of PKR 850 from yesterday for a client meeting",
+    "How much did we spend per category in September 2026?",
+    "Entries E1011 and E1012 look like the same ride - which one is the duplicate?",
+    "Recategorize E1015 as Food & Dining",
+    "Convert USD 12 to PKR"
+  ],
+  "fault_types": [
+    "none",
+    "tool_timeout",
+    "malformed_tool_output",
+    "invalid_agent_decision"
+  ],
+  "fault_injection": "First matching operation once per run: tool faults hit the first tool call (retried by the gateway), invalid_agent_decision corrupts the first model decision (repaired within the step budget).",
+  "limits": {
+    "max_steps": 6,
+    "max_tool_retries": 2,
+    "max_repair_attempts": 2,
+    "tool_timeout_seconds": 2,
+    "run_timeout_seconds": 40,
+    "max_run_tokens": 30000,
+    "max_output_tokens_per_call": 512,
+    "max_response_bytes": 50000
+  }
+}
