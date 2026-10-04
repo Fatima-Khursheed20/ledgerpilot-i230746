@@ -245,6 +245,7 @@ $('reset').addEventListener('click', async () => {
     $('empty').hidden = false;
     $('memory').textContent = '0 of 12 messages kept in memory';
     $('task').value = ''; $('external').value = ''; $('fault').value = 'none'; $('max-steps').value = '6';
+    document.querySelector('.extras').open = false;
     setRunStatus('idle', 'No run yet.');
     $('step-meter').replaceChildren();
     for (const id of ['m-steps', 'm-latency', 'm-tokens', 'm-cost']) $(id).textContent = '–';
