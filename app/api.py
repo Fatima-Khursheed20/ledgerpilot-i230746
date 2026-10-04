@@ -43,6 +43,14 @@ async def chat(payload: ChatRequest, request: Request):
         return result
     finally:
         busy.discard(payload.session_id)
+@router.get('/chat/{session_id}/ledger')
+def ledger(session_id: str):
+    # Read-only view of this chat's sandbox ledger for the demo UI (seed copy until the chat changes it).
+    sandbox = agent.SESSION_LEDGERS.get(session_id) or agent.Sandbox.fresh()
+    entries = sorted(sandbox.entries.values(), key=lambda e: (e.date, e.id), reverse=True)
+    return {'entry_count': len(entries), 'total_pkr': round(sum(e.amount_pkr for e in entries), 2),
+            'entries': [e.model_dump(mode='json') for e in entries[:30]],
+            'pending_approvals': sandbox.pending_approvals[-10:], 'today': sandbox.today.isoformat()}
 @router.delete('/chat/{session_id}')
 def reset(session_id: str, request: Request):
     if session_id in request.app.state.busy: raise HTTPException(409, 'Chat is running')

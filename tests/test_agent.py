@@ -44,6 +44,8 @@ class ScaffoldTests(ScriptedCase):
             result = client.post('/chat', json={'session_id': session, 'task': 'Summarize', 'model': MODEL})
             self.assertEqual(result.status_code, 200)
             self.assertEqual(len(client.app.state.memory.get(session)), 2)
+            ledger = client.get(f'/chat/{session}/ledger').json()
+            self.assertEqual((ledger['entry_count'], ledger['pending_approvals']), (18, []))
             client.delete('/chat/' + session)
             self.assertEqual(client.app.state.memory.get(session), [])
 

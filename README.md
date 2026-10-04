@@ -63,7 +63,7 @@ check → autonomy gate → gateway call (with retries) → observation → next
 ```
 app/
   main.py         FastAPI app, lifespan (memory, busy set, admission), static files
-  api.py          /, /health, /arena/manifest, /models, /arena/run, /chat, DELETE /chat/{id}
+  api.py          /, /health, /arena/manifest, /models, /arena/run, /chat, GET /chat/{id}/ledger, DELETE /chat/{id}
   arena.py        common boundary: deep copy, max_steps clamp, 40 s timeout, response-size bound, logging
   agent.py        LedgerPilot loop, stop rules, approval queueing, session ledgers, fault for model decisions
   models.py       Arena contracts + AgentDecision, AgentState, domain types, typed tool inputs/outputs
@@ -73,7 +73,9 @@ app/
   llm.py          GeminiClient (langchain-google-genai), ScriptedClient (tests), rate/daily limits, cost estimate
   limits.py       per-client rate limit and bounded concurrency queue
   memory.py       bounded LangChain message history per chat session (starter, unchanged)
-  static/         chat UI: model selector, untrusted note, status, tool trace, observations, New chat
+  static/         demo UI: chat, model selector, untrusted note, step budget + fault injection controls,
+                  run status/stop reason/step meter/tokens/cost, tool timeline, observations and errors,
+                  live sandbox ledger with pending approvals, New chat (light and dark themes)
 data/sample_data.json        fictional ledger, budgets, FX rates, category keywords
 evaluation/public_cases.json 14 public cases across the six Arena categories
 evaluation/run_public_tests.py  HTTP runner → evaluation/public_results.json
